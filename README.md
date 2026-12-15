@@ -46,9 +46,47 @@ C++ · C# · Python · OpenGL · WebGL · Three.js · Unity · Unreal Engine
 
 | 项目 | 内容 |
 |---|---|
+| [**实时交互沙地**](#sand-demo) | UE 5.7 · C++ · HLSL。根据鞋底接触生成脚印与连续拖痕，用动态高度场表现压陷、隆起和回填。 |
 | [**ImageToMaterial**](https://github.com/ww-g-h/ImageToMaterial) | 多图实拍转材质的网页端工具项目，围绕图片导入、纹理处理、材质编辑、风格化与 3D 预览等流程展开。 |
 | [**market-pulse-stock-demo**](https://github.com/ww-g-h/market-pulse-stock-demo) | 基于 FastAPI 的前后端分离行情展示 Demo，包含 HTTP API、静态页面、Mock 数据、错误处理与测试。项目数据为 Mock 示例，不代表实时行情。 |
 | **Unity / Unreal Engine 实践** | 进行引擎功能开发与学习实践，涉及 C# / C++、Blueprint、动画、交互逻辑、资源与渲染工作流。相关内容会随着项目整理逐步补充到仓库。 |
+
+<a id="sand-demo"></a>
+
+#### 实时交互沙地 · Interactive Sand
+
+[![角色在海滩上移动，沙面留下脚印与连续拖痕](assets/sand.webp)](https://github.com/ww-g-h/ww-g-h/releases/tag/sand-demo-v1)
+
+[下载实机演示 · 4K / 60 FPS · 19 秒 · 115 MB](https://github.com/ww-g-h/ww-g-h/releases/download/sand-demo-v1/Sand.mp4)
+
+- **脚印贴合姿态**　从上下两个方向捕获地形与角色深度，用鞋底离地距离估算接触强度，保留落脚时的轮廓变化。
+- **拖步不断线**　根据脚骨位移在相邻帧之间补采样。只有前后两帧都检测到接触才连接轨迹，避免抬脚时画出长线。
+- **压痕逐渐回填**　用 GPU 渲染目标保存压痕，通过邻域扩散和时间衰减让陡峭边缘逐渐变缓。由高度差重建法线，保留原有沙粒细节。
+
+<details>
+<summary>展开查看核心公式与渲染优化</summary>
+
+**接触估算**　两台正交相机间距为 $L$，对齐像素后，鞋底离地间隙为 $d=D_{\mathrm{body}}+D_{\mathrm{ground}}-L$。在有效采样范围内，间隙越小，压痕越深。
+
+$$
+P=1-\operatorname{smoothstep}(0,h,d)
+$$
+
+**沙面回填**　对中心压痕 $P$ 与四邻域的差值 $\delta_i=P_i-P$，仅交换超过阈值 $\tau$ 的部分。$k$ 控制扩散速度，$T$ 控制线性衰减时间。
+
+$$
+F_i=\operatorname{sgn}(\delta_i)\max(0,|\delta_i|-\tau)
+$$
+
+$$
+P'=\max\left(0,P+\frac{1-e^{-k\Delta t}}{4}\sum_{i=1}^{4}F_i-\frac{\Delta t}{T}\right)
+$$
+
+**渲染开销**　通过 RDG 调度 Global Shader，缓存静态地形深度，只在角色附近写入新压痕。回填与接触检测分开更新，回填频率上限为 30 Hz。
+
+场景素材来自 SoStylized 海岛资源，角色使用 UE 第三人称模板。沙面起伏通过材质法线表现，地形碰撞保持不变。
+
+</details>
 
 ### 嵌入式与底层开发实践
 
