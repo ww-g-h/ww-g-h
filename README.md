@@ -46,10 +46,48 @@ C++ · C# · Python · OpenGL · WebGL · Three.js · Unity · Unreal Engine
 
 | 项目 | 内容 |
 |---|---|
+| [**实时交互水面**](#water-demo) | UE 5.7 · C++ · HLSL。用骨骼驱动的距离场生成水波，模拟礁石反射和水草回弹。 |
 | [**实时交互沙地**](#sand-demo) | UE 5.7 · C++ · HLSL。根据鞋底接触生成脚印与连续拖痕，用动态高度场表现压陷、隆起和回填。 |
 | [**ImageToMaterial**](https://github.com/ww-g-h/ImageToMaterial) | 多图实拍转材质的网页端工具项目，围绕图片导入、纹理处理、材质编辑、风格化与 3D 预览等流程展开。 |
 | [**market-pulse-stock-demo**](https://github.com/ww-g-h/market-pulse-stock-demo) | 基于 FastAPI 的前后端分离行情展示 Demo，包含 HTTP API、静态页面、Mock 数据、错误处理与测试。项目数据为 Mock 示例，不代表实时行情。 |
 | **Unity / Unreal Engine 实践** | 进行引擎功能开发与学习实践，涉及 C# / C++、Blueprint、动画、交互逻辑、资源与渲染工作流。相关内容会随着项目整理逐步补充到仓库。 |
+
+<a id="water-demo"></a>
+
+#### 实时交互水面 · Interactive Water
+
+[![角色从礁石旁跑入浅水，脚下泛起涟漪，穿过一片水草](assets/water.webp)](https://github.com/ww-g-h/ww-g-h/releases/tag/water-demo-v1)
+
+[下载实机演示 · 4K / 120 FPS · 26 秒 · 177 MB](https://github.com/ww-g-h/ww-g-h/releases/download/water-demo-v1/waterinteractive.mp4)
+
+- **停步后水面恢复平静**　从脚和小腿的动画碰撞体计算有符号距离场（SDF），用前后帧接触权重的变化驱动水波，避免静止时持续起波。
+- **波纹遇礁石反射**　用岩石与水面的交线生成障碍遮罩，在 GPU 上求解阻尼波动方程。高度场同时驱动水面顶点起伏与法线变化。
+- **水草弯曲与回弹**　用距离场梯度推开脚边的水草，用水面坡度近似波浪扰动。阻尼弹簧让叶片在角色离开后逐渐回正。
+
+<details>
+<summary>展开查看核心公式与渲染优化</summary>
+
+**水波传播**　$h$ 为高度，$v$ 为每步高度变化量，$M$ 为接触权重。$L_i$ 是四个相邻点与中心的高度差之和。若相邻点落在岩石内，用中心高度替代该点高度，实现零法向导数边界。
+
+$$
+v_i^{n+1}=e^{-\gamma\Delta t}\left[v_i^n+\left(\frac{c\Delta t}{\Delta x}\right)^2L_i^n\right]
+$$
+
+$$
+h_i^{n+1}=h_i^n+v_i^{n+1}+A(M_i^n-M_i^{n+1})
+$$
+
+**水草响应**　用目标偏移 $\mathbf{x}_*$ 驱动二维阻尼弹簧，按模型局部高度降低根部位移。
+
+$$
+\ddot{\mathbf{x}}=k(\mathbf{x}_*-\mathbf{x})-b\dot{\mathbf{x}}
+$$
+
+**渲染开销**　通过 RDG 调度 Compute Shader，在角色附近的 10 m × 10 m 区域以 512 × 512 分辨率模拟。窗口按整像素移动并重映射上一帧数据，让波纹留在原来的世界位置。
+
+场景素材来自 SoStylized 海岛资源，角色使用 UE 第三人称模板。水波更新参考 [Evan Wallace 的 WebGL Water](https://github.com/evanw/webgl-water/blob/master/water.js)。
+
+</details>
 
 <a id="sand-demo"></a>
 
