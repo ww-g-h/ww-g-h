@@ -2,13 +2,13 @@
 
 北京邮电大学数字媒体技术专业，2028 届。我用 **C++、OpenGL 和 GLSL** 实现光照、阴影和路径追踪，在 **Unreal Engine** 中用 **HLSL** 模拟角色与环境的交互。
 
-[光照与材质](https://github.com/ww-g-h/-IBL-PBR-/blob/main/Shaders/fragment.frag#L86-L144)　[级联阴影](https://github.com/ww-g-h/CSM/blob/main/Shaders/shadow.frag#L26-L79)　[光线追踪渲染器](#ray-tracing)
+[光照与材质](https://github.com/ww-g-h/-IBL-PBR-/blob/main/Shaders/fragment.frag#L86-L144)　[级联阴影](https://github.com/ww-g-h/CSM/blob/main/Shaders/shadow.frag#L26-L79)　[光线追踪渲染器](#user-content-ray-tracing)
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/ww-g-h/ww-g-h/releases/tag/water-demo-v1"><img src="assets/water.webp" width="100%" alt="角色涉水，波纹在礁石处反射，水草随之弯曲"></a>
-      <br><strong>交互水面</strong>　UE 5.7<br>
+      <br><a id="ray-tracing"></a><strong>交互水面</strong>　UE 5.7<br>
       <a href="#water-demo">水波与水草模拟</a>　<a href="https://github.com/ww-g-h/ww-g-h/releases/download/water-demo-v1/waterinteractive.mp4">下载 4K 视频（26 秒）</a>
     </td>
     <td width="50%" valign="top">
@@ -18,8 +18,6 @@
     </td>
   </tr>
 </table>
-
-<a name="ray-tracing"></a>
 
 ## GPU 光线追踪渲染器
 
