@@ -1,8 +1,8 @@
 # 吴伟健 · 游戏渲染开发
 
-北京邮电大学数字媒体技术专业，2028 届。我用 **C++、OpenGL 和 GLSL** 实现光照与阴影，在 **Unreal Engine** 中用 **HLSL** 模拟角色与环境的交互。
+北京邮电大学数字媒体技术专业，2028 届。我用 **C++、OpenGL 和 GLSL** 实现光照、阴影和路径追踪，在 **Unreal Engine** 中用 **HLSL** 模拟角色与环境的交互。
 
-[光照与材质](https://github.com/ww-g-h/-IBL-PBR-/blob/main/Shaders/fragment.frag#L86-L144)　[级联阴影](https://github.com/ww-g-h/CSM/blob/main/Shaders/shadow.frag#L26-L79)　[光线追踪渲染图](https://github.com/ww-g-h/OpenGL-GPU-#readme)
+[光照与材质](https://github.com/ww-g-h/-IBL-PBR-/blob/main/Shaders/fragment.frag#L86-L144)　[级联阴影](https://github.com/ww-g-h/CSM/blob/main/Shaders/shadow.frag#L26-L79)　[光线追踪渲染器](#ray-tracing)
 
 <table>
   <tr>
@@ -18,6 +18,29 @@
     </td>
   </tr>
 </table>
+
+<a name="ray-tracing"></a>
+
+## GPU 光线追踪渲染器
+
+我在 OpenGL 中实现了**蒙特卡洛路径追踪**，支持带纹理的模型和不同的环境光照。C++ 端构建包围盒层次结构（BVH），把节点、模型几何、材质和纹理数据打包传给 GPU。
+
+GLSL 着色器从相机发出光线，利用 BVH 加速求交。每次命中物体后，根据材质对漫反射、镜面反射或折射方向进行采样，继续追踪光线。最后对多条路径的贡献取平均，得到像素颜色。
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://raw.githubusercontent.com/ww-g-h/ww-g-h/main/assets/ray-tracing-car.webp"><img src="assets/ray-tracing-car.webp" width="100%" alt="木地板上的蓝色跑车，深色车窗和轮胎衬托出蓝色车身"></a>
+      <br><strong>蓝色跑车</strong>　车漆、玻璃和橡胶的材质对比
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://raw.githubusercontent.com/ww-g-h/ww-g-h/main/assets/ray-tracing-horse.webp"><img src="assets/ray-tracing-horse.webp" width="100%" alt="侧光下的白马雕塑，鬃毛和背部受光，腹部落入阴影"></a>
+      <br><strong>白马雕塑</strong>　侧光下的轮廓与明暗过渡
+    </td>
+  </tr>
+</table>
+
+[项目仓库与更多渲染图](https://github.com/ww-g-h/OpenGL-GPU-#readme)　[光线追踪技术文章](https://zhuanlan.zhihu.com/p/1947054030682588914)
 
 ## OpenGL 光照与阴影
 
