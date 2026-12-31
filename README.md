@@ -1,8 +1,42 @@
 # 吴伟健 · 游戏渲染开发
 
-北京邮电大学数字媒体技术专业，2028 届。我用 **C++、OpenGL 和 GLSL** 实现光照、阴影和路径追踪，在 **Unreal Engine** 中用 **HLSL** 模拟角色与环境的交互。
+北京邮电大学数字媒体技术专业，2028 届。我用 **C++、OpenGL 和 GLSL** 实现光照、阴影和路径追踪。在 **Unreal Engine** 中，我用 **HLSL** 模拟角色与环境的交互，用**蓝图和 Niagara** 制作战斗特效。
 
-[光照与材质](https://github.com/ww-g-h/-IBL-PBR-/blob/main/Shaders/fragment.frag#L86-L144)　[级联阴影](https://github.com/ww-g-h/CSM/blob/main/Shaders/shadow.frag#L26-L79)　[光线追踪渲染器](#user-content-ray-tracing)
+[战斗特效](#muriel-combo)　[交互水面与沙地](#ue-interaction)　[光线追踪渲染器](#user-content-ray-tracing)　[光照与材质](https://github.com/ww-g-h/-IBL-PBR-/blob/main/Shaders/fragment.frag#L86-L144)　[级联阴影](https://github.com/ww-g-h/CSM/blob/main/Shaders/shadow.frag#L26-L79)
+
+<a id="muriel-combo"></a>
+
+## Muriel 空中五段连击 · UE 5.7
+
+[![Muriel 在海面上连续发射宝石，光束在手边交汇，最后多条蓝金色拖尾绕身交叉飞出](assets/muriel-combo.webp)](https://github.com/ww-g-h/ww-g-h/releases/tag/muriel-combo-v1)
+
+[下载完整演示 · 21 秒 · 2304 × 1296 · 60 fps](https://github.com/ww-g-h/ww-g-h/releases/download/muriel-combo-v1/Muriel_Island_Ice_Final_1296p60.mp4)　[查看滑翔与连击时间轴](https://github.com/ww-g-h/ww-g-h/releases/tag/muriel-combo-v1)
+
+第五击里，宝石先绕角色蓄势，再沿不同弧线交叉飞出。我用蓝图的 **Timeline** 控制宝石沿样条的运动和缩放，发射时用**三次贝塞尔曲线**计算弹道。固定起点和落点后，调整中间两个控制点就能改变出射方向和弧度。
+
+- **动作与特效同步**　将 Nyx 的五段攻击动画重定向到 Muriel，用蒙太奇通知控制起手特效、宝石发射和连击衔接。用 Unreal Python 核对 5 个蒙太奇中的 17 个通知事件。
+- **Niagara 拖尾与光束**　用三层 Ribbon 分别表现高亮线芯、蓝色主带和柔光外沿。第四击中，蓝图读取右手挂点 `Hand_R` 的位置并更新 Niagara 的 `BeamEnd`，让多束光随动作交汇在掌心。
+- **命中与材质**　飞行宝石和命中碎块共用网格。为让小碎块在明亮的海面背景下依然清晰，我只在碎块的 Mesh Renderer 上覆盖材质实例，提高自发光并将 Fresnel 边缘光调成冰蓝色，保留飞行宝石的金色轮廓。
+
+<details>
+<summary>第一击的动画通知如何安排？</summary>
+
+下表是第一段蒙太奇中的时间位置。起手闪光比宝石发射早 18 毫秒。重定向后，我按轨道检查通知类型和触发时间，并核对挂点、位置偏移与弹道旋转参数。
+
+| 蒙太奇时间 | 事件 | 作用 |
+| --- | --- | --- |
+| 0.271 秒 | `NS_Attack_Start` | 在起手位置播放闪光 |
+| 0.289 秒 | `BPAN_SpawnBullet` | 生成宝石弹体 |
+| 0.576 秒 | `BPAN_ComboAttack` | 处理下一段连击 |
+| 1.092 秒 | `BPAN_ResetAttack` | 重置攻击状态 |
+
+</details>
+
+特效参考月神课程，角色来自 Paragon，海岛场景来自 SoStylized。
+
+<a id="ue-interaction"></a>
+
+## UE 交互效果预览
 
 <table>
   <tr>
